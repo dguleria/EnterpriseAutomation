@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Automation Opportunity Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+      background-color: #f7f9fa;
+    }
+    h1 { color: #2b6777; }
+    label { display: block; margin-top: 10px; }
+    select, input[type=number] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+    }
+    button {
+      background-color: #2b6777;
+      color: white;
+      padding: 10px;
+      margin-top: 20px;
+      border: none;
+      width: 100%;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 30px;
+      padding: 15px;
+      background-color: #ffffff;
+      border: 1px solid #ddd;
+    }
+    .green { color: green; font-weight: bold; }
+    .amber { color: orange; font-weight: bold; }
+    .red { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h1>Automation Candidate Calculator</h1>
+
+  <label>Number of Systems Involved</label>
+  <input type="number" id="systems" min="1" max="10">
+
+  <label>Number of Users/Actors Involved</label>
+  <input type="number" id="users" min="1" max="1000">
+
+  <label>Number of Approval Steps</label>
+  <input type="number" id="approvals" min="0" max="10">
+
+  <label>Business Priority</label>
+  <select id="priority">
+    <option value="high">High</option>
+    <option value="medium">Medium</option>
+    <option value="low">Low</option>
+  </select>
+
+  <label>System API Availability</label>
+  <select id="apiAvailable">
+    <option value="yes">Yes</option>
+    <option value="partial">Partial</option>
+    <option value="no">No</option>
+  </select>
+
+  <label>UI-Only Legacy System Involved?</label>
+  <select id="legacyUI">
+    <option value="yes">Yes</option>
+    <option value="no">No</option>
+  </select>
+
+  <button onclick="calculate()">Evaluate Automation Opportunity</button>
+
+  <div class="result" id="resultBox" style="display: none;">
+    <h2> Result Summary</h2>
+    <p><strong> Recommended Tool(s):</strong> <span id="tools"></span></p>
+    <p><strong> Candidate Label:</strong> <span id="label"></span></p>
+    <p><strong> Pre-requisites:</strong> <span id="prereq"></span></p>
+    <p><strong> Governance Steps:</strong> <span id="governance"></span></p>
+    <p><strong> Next Steps:</strong> <span id="nextSteps"></span></p>
+  </div>
+
+  <script>
+    function calculate() {
+      const systems = parseInt(document.getElementById("systems").value);
+      const users = parseInt(document.getElementById("users").value);
+      const approvals = parseInt(document.getElementById("approvals").value);
+      const priority = document.getElementById("priority").value;
+      const apiAvailable = document.getElementById("apiAvailable").value;
+      const legacyUI = document.getElementById("legacyUI").value;
+
+      let tools = "";
+      let label = "";
+      let prereq = "Build BPMN model, confirm process ownership.";
+      let governance = "Run approval through CoE, apply naming standards, enable audit logging.";
+      let nextSteps = "";
+
+      // Tool suggestion
+      if (apiAvailable === "yes" && legacyUI === "no") {
+        tools = "iPaaS (e.g., Workato)";
+      } else if (legacyUI === "yes") {
+        tools = "iPaaS + RPA (e.g., UiPath)";
+      } else if (apiAvailable === "partial") {
+        tools = "iPaaS with fallback to RPA for gaps";
+      } else {
+        tools = "RPA Only (UI-based)";
+      }
+
+      // Labeling
+      if (priority === "high" && systems >= 3 && users >= 5) {
+        label = '<span class="green">Green – High Value Automation</span>';
+        nextSteps = "Start detailed solution design and prepare for sprint delivery.";
+      } else if (priority === "medium" || approvals >= 2) {
+        label = '<span class="amber">Amber – Review Required</span>';
+        nextSteps = "Engage CoE for feasibility and value assessment.";
+      } else {
+        label = '<span class="red">Red – Low Priority or Low Complexity</span>';
+        nextSteps = "Consider for backlog; not a current priority.";
+      }
+
+      // Output
+      document.getElementById("tools").innerHTML = tools;
+      document.getElementById("label").innerHTML = label;
+      document.getElementById("prereq").innerHTML = prereq;
+      document.getElementById("governance").innerHTML = governance;
+      document.getElementById("nextSteps").innerHTML = nextSteps;
+
+      document.getElementById("resultBox").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
